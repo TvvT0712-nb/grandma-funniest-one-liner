@@ -1,4 +1,4 @@
-"""Grandma's Funniest One-Liner: score original candidates, ship the winner.
+"""Grandma's funniest one-liner, scored from original candidates.
 
 Rubric mirrors the public judge brief, most important first:
 1. a one-line text a grandma would send (gate: 1-120 chars, one line)

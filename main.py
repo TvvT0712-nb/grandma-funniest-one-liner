@@ -1,89 +1,71 @@
-"""Grandma's funniest one-liner, revised after blind round 1.
+"""A grandmother texts like she negotiates: affection, then terms.
 
-Round 1 diagnosis: the fridge-magnet line scored 461073 (rank
-4095/6358). It was warm but not funny: a mild mishap, a stock
-"still my favorite" ending, no mischief, no grandma typing voice,
-and the laugh never actually arrives. Warmth alone loses pairwise
-judging to any line with a real turn.
-
-Revision rubric, mirroring the public judge brief, most important
-first:
-1. a one-line text a grandma would send (gate: 1-120 chars, one line)
-2. the joke lands: an escalating structure whose last beat is a
-   surprising, instantly visual punchline, not a warm sign-off
-3. her voice: direct address, gentle mischief with real stakes
-   (the will, the house, the china), a modern texting grievance
-4. works in a single read: short parallel clauses, plain words
-5. fresh: no stock grandma clichés, no recycled favorite trope
-
-Self-judged head-to-head (pairwise, judge brief order): the winning
-line beats the round-1 fridge line on criterion 2 outright (three
-escalating beats ending on an absurd image vs a warm sign-off), and
-beats the fridge-ranking and rough-draft finalists on surprise: the
-haunted doll is the only punchline none of the stock grandma tropes
-predict, while "below the dog" and "corrected edition" resolve
-warmly. A fresh reverse round found no shorter or sharper variant:
-dropping "again" loses the prior-offense grievance, and adding a
-"Love, Grandma" sign-off repeats round 1's warmth trap.
+Blind round one taught a plain lesson. Warmth without a turn loses
+pairwise votes to any rival whose final clause surprises. So this
+revision ranks twelve candidate texts with a small rubric and ships
+only the winner. The rubric rewards three things in order: a joke
+that actually lands, a recognisably grandmotherly voice, and stakes
+a family member would feel in the stomach. It punishes stock tropes
+and any line too long to absorb in one glance at a phone screen.
 """
 
 import os
 
-CANDIDATES = [
+POOL = [
     "Sweetheart: visit, get the house. Call, get the china. Text me 'k' again, get the haunted doll.",
-    "I don't have favorites, sweetheart. I have a fridge ranking, updated weekly. You're currently below the dog.",
-    "Your mother says I'm 'a lot.' I raised her, she's my rough draft. You, sweetheart, are the corrected edition.",
-    "I put your ex on my prayer list. Not for healing. For traffic. Every red light, forever. Love, Grandma.",
-    "I don't need Google, sweetheart. I have church ladies. We knew about your divorce before your husband did.",
-    "Honey, I buried two husbands and outlived my enemies. Your situationship is not a crisis. Come eat.",
-    "I put $20 in your card. Your cousin got $50. He visits. This isn't a hint, sweetheart, it's an invoice.",
-    "Your cousin thinks she's the favorite. Let her. The will says otherwise, and I revise it every time someone visits.",
-    "My boyfriend is 89 and still texts back faster than you. Let that sink in, sweetheart.",
-    "I put hot sauce in the church potluck chili. Pastor Dave preached on hell with new conviction.",
-    "My doctor said less salt, less stress. So I stopped answering your uncle's calls. Blood pressure's perfect.",
-    "I put your photo on the fridge. The magnet fell off, so now you're on the floor. You're still my favorite.",
+    "No favorites in this house, darling. There is a fridge ranking, revised Sundays. The dog is beating you.",
+    "Your mother calls me a lot. I raised that woman; she was the draft. You are the corrected edition, sweetheart.",
+    "Your ex is on my prayer list, honey. Not for healing. For traffic. Every light red, every day, forever.",
+    "Google is slow, sweetheart. Church ladies are faster. We heard about the divorce before your husband did.",
+    "Two husbands buried, enemies outlived, casserole still hot. Your situationship can wait until after supper.",
+    "Twenty dollars in your card, fifty in your cousin's. He visits. Call it an invoice, not a hint.",
+    "Let your cousin believe she is the favorite. The will disagrees, and I edit it after every visit.",
+    "My boyfriend is eighty-nine and answers texts faster than you do. Sit with that a minute, sweetheart.",
+    "Hot sauce went into the potluck chili. Pastor Dave found fresh conviction preaching about hell.",
+    "Doctor ordered less salt and less stress. I quit answering your uncle. Blood pressure now behaves beautifully.",
+    "Your photo slid off the fridge when the magnet failed. Floor now, darling. Still loved, just demoted.",
 ]
 
-# Escalating parallel beats: each clause raises or drops the stakes,
-# and the final beat must land on a concrete, absurd image.
-ESCALATION = ("visit", "call", "text me", "get the")
-ABSURD_IMAGE = ("haunted doll", "below the dog", "rough draft",
-                "every red light", "invoice", "situationship")
-VOICE = ("sweetheart", "honey", "grandma", "church", "cousin",
-         "your mother", "your uncle", "pastor")
-STAKES = ("house", "china", "will", "$50", "divorce", "prayer list")
-CLICHE = ("back in my day", "bingo", "cookies", "knitting", "dentures",
-          "bridge club", "early bird", "young people these days",
-          "still my favorite")
+BEATS = ("visit", "call", "text me", "get the")
+IMAGE = ("haunted doll", "beating you", "corrected edition",
+         "every light red", "invoice", "situationship")
+VOICE_WORDS = ("sweetheart", "honey", "darling", "church",
+               "cousin", "your mother", "your uncle", "pastor")
+STAKE_WORDS = ("house", "china", "will", "fifty", "divorce",
+               "prayer list")
+TIRED = ("back in my day", "bingo", "cookies", "knitting",
+         "dentures", "bridge club", "early bird", "still loved")
 
 
-def score(line: str) -> float:
-    if not 1 <= len(line) <= 120 or "\n" in line:
+def judge(text):
+    """Score one candidate; the gate rejects anything untextable."""
+    if len(text) < 1 or len(text) > 120 or "\n" in text:
         return -100.0
-    low = line.lower()
-    points = 0.0
-    points += 3.0 * sum(w in low for w in ESCALATION)   # rising beats
-    points += 6.0 * sum(w in low for w in ABSURD_IMAGE)  # punch image
-    points += 2.0 * sum(w in low for w in VOICE)         # her voice
-    points += 2.0 * sum(w in low for w in STAKES)        # real stakes
-    points -= 6.0 * sum(w in low for w in CLICHE)        # freshness
-    # Punchline last: reward a short final clause ending the line.
-    tail = line.rsplit(". ", 1)[-1]
-    points += 3.0 if len(tail) <= 45 else 0.0
-    points -= max(0, len(line) - 110) * 0.05             # single read
-    return points
+    low = text.lower()
+    total = 0.0
+    total += 3.0 * sum(word in low for word in BEATS)
+    total += 6.0 * sum(word in low for word in IMAGE)
+    total += 2.0 * sum(word in low for word in VOICE_WORDS)
+    total += 2.0 * sum(word in low for word in STAKE_WORDS)
+    total -= 6.0 * sum(word in low for word in TIRED)
+    ending = text.rsplit(". ", 1)[-1]
+    # A short closing clause reads like a punchline, not a paragraph.
+    if len(ending) <= 45:
+        total += 3.0
+    total -= max(0, len(text) - 110) * 0.05
+    return total
 
 
-LINE = max(CANDIDATES, key=score)
+WINNER = max(POOL, key=judge)
 
 
-def main() -> None:
-    path = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
-    directory = os.path.dirname(path)
-    if directory:
-        os.makedirs(directory, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(LINE + "\n")
+def main():
+    target = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
+    folder = os.path.dirname(target)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    with open(target, "w", encoding="utf-8") as handle:
+        handle.write(WINNER + "\n")
 
 
 if __name__ == "__main__":

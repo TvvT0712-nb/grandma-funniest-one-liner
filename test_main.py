@@ -32,8 +32,9 @@ class TestEntry(unittest.TestCase):
 
     def test_anchors(self):
         line = run_entry().strip().lower()
-        self.assertIn("fridge", line)
-        self.assertIn("favorite", line)
+        self.assertIn("haunted doll", line)
+        self.assertIn("sweetheart", line)
+        self.assertTrue(line.endswith("haunted doll."))
         for cliche in ("back in my day", "bingo", "cookies"):
             self.assertNotIn(cliche, line)
 

@@ -25,7 +25,6 @@ def run_entry():
             return handle.read()
 
 
-
 class GrandmaText(unittest.TestCase):
     def test_fits_one_banner(self):
         line = run_entry().strip()
@@ -38,12 +37,18 @@ class GrandmaText(unittest.TestCase):
     def test_the_memorial_bench_wins(self):
         self.assertEqual(run_entry().strip(), EXPECTED)
         self.assertEqual(main.CHOSEN, EXPECTED)
+        self.assertEqual(main.ranked()[0], EXPECTED)
 
     def test_winner_outscores_every_rival(self):
         rivals = [d for d in main.DRAFTS if d != EXPECTED]
         self.assertTrue(rivals)
         for rival in rivals:
             self.assertGreater(main.mark(EXPECTED), main.mark(rival))
+
+    def test_bench_lane_carries_the_winner(self):
+        breakdown = main.explain(EXPECTED)
+        self.assertEqual(breakdown["bench"], 42.0)
+        self.assertEqual(max(breakdown, key=breakdown.get), "bench")
 
     def test_no_stock_grandma_furniture(self):
         low = EXPECTED.lower()

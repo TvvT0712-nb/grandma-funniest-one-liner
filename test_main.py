@@ -10,8 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import main  # noqa: E402
 
-EXPECTED = ("Sweetheart: visit, get the house. Call, get the china. "
-            "Text me 'k' again, get the haunted doll.")
+EXPECTED = ("Darling, I bought you a memorial bench by the duck pond. "
+            "You're alive, but strangers keep leaving flowers.")
 
 
 def run_entry():
@@ -35,7 +35,7 @@ class GrandmaText(unittest.TestCase):
     def test_same_answer_every_run(self):
         self.assertEqual(run_entry(), run_entry())
 
-    def test_the_ladder_wins(self):
+    def test_the_memorial_bench_wins(self):
         self.assertEqual(run_entry().strip(), EXPECTED)
         self.assertEqual(main.CHOSEN, EXPECTED)
 
